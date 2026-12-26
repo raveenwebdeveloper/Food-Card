@@ -26,6 +26,17 @@ try {
   );
   console.log(`Seeded Food Card owner: ${ownerEmail}`);
 
+  const demoEmail = (process.env.DEMO_EMAIL || 'demo@foodcard.local').toLowerCase().trim();
+  const demoPassword = process.env.DEMO_PASSWORD || 'DemoFood#2026!';
+  const demoHash = await argon2.hash(demoPassword, { type: argon2.argon2id });
+  await pool.query(
+    `INSERT INTO users (email, display_name, password_hash, role, is_enabled)
+     VALUES ($1, 'Demo Staff', $2, 'staff', true)
+     ON CONFLICT (email) DO NOTHING`,
+    [demoEmail, demoHash],
+  );
+  console.log(`Seeded Food Card demo staff: ${demoEmail}`);
+
   const catIds = new Map<string, string>();
   for (let i = 0; i < categories.length; i++) {
     const r = await pool.query<{ id: string }>(
